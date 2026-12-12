@@ -23,3 +23,17 @@ sshgen() {
 }
 
 alias ocupado='sudo fuser -vm'
+
+alias actualizar='sudo apt update && sudo apt upgrade && flatpak update -y && flatpak uninstall --unused'
+
+# Uso: tree 2 react-vite/
+tree() {
+    local level=""
+
+    if [[ "$1" =~ ^[0-9]+$ ]]; then
+        level="--level=$1"
+        shift
+    fi
+
+    eza --tree $level --group-directories-first --all "$@"
+}
