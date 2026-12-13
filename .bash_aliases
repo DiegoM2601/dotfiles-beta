@@ -22,6 +22,8 @@ sshgen() {
   ssh-keygen -t ed25519 -C "$comentario" -f "$HOME/.ssh/$nombre"
 }
 
+# Como argumento este alias recibe el punto de montaje
+# Uso: ocupado /media/user/disco
 alias ocupado='sudo fuser -vm'
 
 alias actualizar='sudo apt update && sudo apt upgrade && flatpak update -y && flatpak uninstall --unused'
@@ -36,4 +38,24 @@ tree() {
     fi
 
     eza --tree $level --group-directories-first --all "$@"
+}
+
+
+discos() {
+    local dev lista hay=0
+    for dev in $(lsblk -dpno NAME,TRAN,SIZE | awk '$2=="usb" && $3!="0B" {print $1}'); do
+        hay=1
+        lista=$(lsblk -lnpo TYPE,NAME,MOUNTPOINT "$dev" | awk '
+            $1!="disk" || NF>2 {
+                name=$2; $1=$2=""; sub(/^ +/, "")
+                print "  " name "  ->  " ($0=="" ? "(sin montar)" : $0)
+            }')
+        echo "--------------------------------------"
+        echo "Dispositivo : $dev"
+        echo "Modelo      : $(lsblk -dno MODEL "$dev")"
+        echo "Tamaño      : $(lsblk -dno SIZE "$dev" | tr -d ' ')"
+        echo "Montaje     :"
+        echo "${lista:-  (sin montar)}"
+    done
+    (( hay )) || echo "No hay dispositivos USB conectados."
 }
