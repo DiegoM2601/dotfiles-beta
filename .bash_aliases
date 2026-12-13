@@ -9,7 +9,7 @@ alias ....='cd ../../..'
 alias psg='ps aux | grep -i'
 alias kvm-res='xrandr --output Virtual-1 --auto'
 
-sshgen() {
+ssh-gen() {
   local nombre comentario
   read -r -p "Nombre de la clave: " nombre
   read -r -p "Comentario (correo): " comentario
@@ -58,4 +58,11 @@ discos() {
         echo "${lista:-  (sin montar)}"
     done
     (( hay )) || echo "No hay dispositivos USB conectados."
+}
+
+ssh-alias() {
+    awk '
+        $1 == "Host"     { host = $2 }
+        $1 == "Hostname" { print host " → " $2 }
+    ' ~/.ssh/config
 }
