@@ -1,3 +1,9 @@
 #!/bin/sh
-maim -s | tesseract stdin stdout -l spa+eng | xclip -selection clipboard
+img=$(mktemp --suffix=.png)
+trap 'rm -f "$img"' EXIT
+
+flameshot gui --raw --accept-on-select > "$img"
+[ -s "$img" ] || exit 0   # cancelaste con Esc
+
+tesseract "$img" stdout -l spa+eng | xclip -selection clipboard
 notify-send "OCR" "Texto copiado al portapapeles"
